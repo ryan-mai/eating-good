@@ -1,16 +1,12 @@
 import * as THREE from 'three';
+import { createCamera } from './camera.js';
 
 function createScene() {
     const container = document.getElementById('render-target');
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x777777);
 
-    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 10000);
-    camera.position.z = 5;
-    let cameraRadius = 4, cameraAzimuth = 0, cameraElevation = 0;
-    let isMouseDown = false;
-    let prevMouseX = 0, prevMouseY = 0;
-    updateCameraPosition();
+    const camera = createCamera(container, scene.position);
 
     const renderer = new THREE.WebGLRenderer();
     renderer.setSize(window.innerWidth, window.innerHeight);
@@ -21,65 +17,40 @@ function createScene() {
     const mesh = new THREE.Mesh(geometry, material);
     scene.add(mesh);
     function animate() {
-        mesh.rotation.x += 0.01
-        mesh.rotation.y += 0.01
-
-        renderer.render(scene, camera);
+        renderer.render(scene, camera.camera);
 
     }
 
     function start() {
-        document.addEventListener('mousedown', onMouseDown);
-        document.addEventListener('mousemove', onMouseMove);
-        document.addEventListener('mouseup', onMouseRelease);
         renderer.setAnimationLoop(animate);
     }
 
     function stop() {
-        document.removeEventListener('mousedown', onMouseDown);
-        document.removeEventListener('mousemove', onMouseMove);
-        document.removeEventListener('mouseup', onMouseRelease);
         renderer.setAnimationLoop(null);
     }
 
     function onMouseDown(e) {
-        // console.log('Mouse Click', e)
-        isMouseDown = true;
-        prevMouseX = e.clientX;
-        prevMouseY = e.clientY;
+        camera.onMouseDown(e);
     }
     
-    function onMouseRelease(e) {
-        // console.log('Mouse Released!', e)
-        isMouseDown = false;
+    function onMouseUp(e) {
+        camera.onMouseUp(e);
     }
 
     function onMouseMove(e) {
-        // console.log('Mouse had moved!', e)
-        if (isMouseDown) {
-            cameraAzimuth += ((e.clientX - prevMouseX) * 0.5);
-            cameraElevation += ((e.clientY - prevMouseY) * 0.5);
-            cameraElevation = Math.min(90, Math.max(0, cameraElevation));
-            updateCameraPosition();
-        }
-        prevMouseX = e.clientX;
-        prevMouseY = e.clientY;
+        camera.onMouseMove(e);
     }
 
-    function updateCameraPosition() {
-        let rho = cameraRadius;
-        const phi = THREE.MathUtils.degToRad(90 - cameraElevation);
-        const theta = THREE.MathUtils.degToRad(cameraAzimuth);
+    container.addEventListener('mousedown', onMouseDown);
+    container.addEventListener('mouseup', onMouseUp);
+    container.addEventListener('mousemove', onMouseMove);
 
-        camera.position.x = rho * Math.sin(phi) * Math.cos(theta);
-        camera.position.y = rho * Math.cos(phi);
-        camera.position.z = rho * Math.sin(phi) * Math.sin(theta);
-        camera.lookAt(scene.position);
-        console.log(scene.position);
-    }
     return {
         start,
         stop,
+        onMouseUp,
+        onMouseDown,
+        onMouseMove,
     }
 }
 const sceneController = createScene();
