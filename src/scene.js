@@ -162,29 +162,26 @@ export function createScene() {
         renderer.setAnimationLoop(null);
     }
 
-    function onMouseDown(e) {
-        camera.onMouseDown(e);
-    }
+    // function onMouseDown(e) {
+    //     camera.onMouseDown(e);
+    // }
     
-    function onMouseUp(e) {
-        camera.onMouseUp(e);
-    }
+    // function onMouseUp(e) {
+    //     camera.onMouseUp(e);
+    // }
 
-    function onMouseMove(e) {
-        camera.onMouseMove(e);
-    }
+    // function onMouseMove(e) {
+    //     camera.onMouseMove(e);
+    // }
 
-    container.addEventListener('mousedown', onMouseDown);
-    container.addEventListener('mouseup', onMouseUp);
-    container.addEventListener('mousemove', onMouseMove);
+    // container.addEventListener('mousedown', onMouseDown);
+    // container.addEventListener('mouseup', onMouseUp);
+    // container.addEventListener('mousemove', onMouseMove);
 
     return {
         init,
         start,
         stop,
-        onMouseUp,
-        onMouseDown,
-        onMouseMove,
     }
 }
 const sceneController = createScene();
