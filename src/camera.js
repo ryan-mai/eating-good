@@ -1,14 +1,14 @@
 import  * as THREE from 'three';
 export function createCamera(container, target = new THREE.Vector3(0, 0, 0)) {
     const LEFT_MOUSE_BUTTON = 0, MIDDLE_MOUSE_BUTTON = 1, RIGHT_MOUSE_BUTTON = 2;
-    const MIN_CAMERA_RADIUS = 2, MAX_CAMERA_RADIUS = 10;
+    const MIN_CAMERA_RADIUS = 10, MAX_CAMERA_RADIUS = 20;
     const MIN_CAMERA_ELEVATION = 30, MAX_CAMERA_ELEVATIION = 90;
     const ROTATION_SENSITIVITY = 0.5, ZOOM_SENSITIVITY = 0.02, PAN_SENSITIVITY = -0.01;
-    const Y_AXIS = 1
+    const Y_AXIS = new THREE.Vector3(0, 1, 0);
     const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 10000);
     camera.position.z = 5;
     let cameraOrigin = new THREE.Vector3();
-    let cameraRadius = 4, cameraAzimuth = 0, cameraElevation = 0;
+    let cameraRadius = (MIN_CAMERA_RADIUS + MAX_CAMERA_RADIUS), cameraAzimuth = 135, cameraElevation = 45;
     let isLeftMouseDown = false, isRightMouseDown = false, isMiddleMouseDown = false;
 
     let prevMouseX = 0, prevMouseY = 0;
@@ -49,7 +49,7 @@ export function createCamera(container, target = new THREE.Vector3(0, 0, 0)) {
         const deltaX = (e.clientX - prevMouseX);
         const deltaY = (e.clientY - prevMouseY);
 
-        if (isLeftMouseDown) {
+        if (isLeftMouseDown && !isMiddleMouseDown && !isRightMouseDown) {
             cameraAzimuth += (deltaX * ROTATION_SENSITIVITY);
             cameraElevation += (deltaY * ROTATION_SENSITIVITY);
             cameraElevation = Math.min(MAX_CAMERA_ELEVATIION, Math.max(MIN_CAMERA_ELEVATION, cameraElevation));
@@ -57,8 +57,8 @@ export function createCamera(container, target = new THREE.Vector3(0, 0, 0)) {
         }
 
         // Panning
-        if (isMiddleMouseDown) {
-            const forward = new THREE.Vector3(0, 0, 1).applyAxisAngle(Y_AXIS, cameraAzimuth * cameraRadius / 180) 
+        if (isMiddleMouseDown && !isLeftMouseDown && !isRightMouseDown) {
+            const forward = new THREE.Vector3(0, 1, 0).applyAxisAngle(Y_AXIS, cameraAzimuth * cameraRadius / 180) 
             camera.getWorldDirection(forward).normalize();         
             const left = new THREE.Vector3(1, 0, 0).crossVectors(camera.up, forward).normalize();          
             cameraOrigin.add(forward.clone().multiplyScalar(PAN_SENSITIVITY * deltaY));
@@ -68,7 +68,7 @@ export function createCamera(container, target = new THREE.Vector3(0, 0, 0)) {
         }
 
         // Zoom
-        if (isRightMouseDown) {
+        if (isRightMouseDown && !isLeftMouseDown && !isMiddleMouseDown) {
             cameraRadius += deltaY * ZOOM_SENSITIVITY;
             cameraRadius = Math.min(MAX_CAMERA_RADIUS, Math.max(MIN_CAMERA_RADIUS, cameraRadius));
             updateCameraPosition();
